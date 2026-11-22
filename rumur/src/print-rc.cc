@@ -241,62 +241,131 @@ int print_rc(std::ostream &out) {
       << rumur_get_version()
       << " setup script\n"
          "#\n"
-         "# Source this to configure Rumur in your current shell. This script "
-         "is\n"
-         "# intended to work in any POSIX-compatible shell.\n\n";
+         "# Source this to configure Rumur in your current shell. This script\n"
+         "# is intended to work in Bash, Csh, Tcsh, or Zsh.\n"
+         "\n"
+         "# The idiom `which setenv >&/dev/null` is used for\n"
+         "# “is this csh/tcsh?” Then some gymnastics are required to set\n"
+         "# environment variables on both csh/tcsh and bash/zsh without\n"
+         "# triggering confusing warnings and error messages. The main\n"
+         "# complication is that csh/tcsh parses full lines and examines all\n"
+         "# variables even in dead branches, so all referenced variables need\n"
+         "# to be defined. The basic pattern we use is:\n"
+         "#\n"
+         "#   which setenv >&/dev/null && test ${?FOO} -eq 0 && \\\n"
+         "#     setenv FLAG 1 || true\n"
+         "#   which setenv >&/dev/null && test ${?FLAG} -eq 1 && \\\n"
+         "#     setenv FOO \"bar\" || true\n"
+         "#   which setenv >&/dev/null && test ${?FLAG} -eq 0 && \\\n"
+         "#     setenv FOO \"bar:${FOO}\" || true\n"
+         "#   which setenv >&/dev/null && unsetenv FLAG || true\n"
+         "#   which setenv >&/dev/null || test \"${FOO}\" != \"\" && \\\n"
+         "#     export FOO=\"bar:${FOO}\" || true\n"
+         "#   which setenv >&/dev/null || test \"${FOO}\" = \"\" && \\\n"
+         "#     export FOO=\"bar\" || true\n";
 
-  out << "# make Rumur tools runnable\n"
-         "export PATH=\"${PATH}:"
-      << root << "/bin\"\n\n";
+  out << "\n"
+         "# make Rumur tools runnable\n"
+         "which setenv >&/dev/null && setenv PATH \"${PATH}:"
+      << root << "/bin\" || export PATH=\"${PATH}:" << root << "/bin\"\n";
 
-  out << "# teach C++ compilers to find librumur’s headers\n"
-         "if [ \"${CPLUS_INCLUDE_PATH}x\" = \"x\" ]; then\n"
+  out << "\n"
+         "# teach C++ compilers to find librumur’s headers\n"
+         "which setenv >&/dev/null && test ${?CPLUS_INCLUDE_PATH} -eq 0 && \\\n"
+         "  setenv __UD 1 || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 1 && \\\n"
+         "  setenv CPLUS_INCLUDE_PATH \""
+      << root
+      << "/include\" || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 0 && \\\n"
+         "  setenv CPLUS_INCLUDE_PATH \""
+      << root
+      << "/include:${CPLUS_INCLUDE_PATH}\" || true\n"
+         "which setenv >&/dev/null && unsetenv __UD || true\n"
+         "which setenv >&/dev/null || test \"${CPLUS_INCLUDE_PATH}\" != \"\" "
+         "&& \\\n"
          "  export CPLUS_INCLUDE_PATH=\""
       << root
-      << "/include\"\n"
-         "else\n"
+      << "/include:${CPLUS_INCLUDE_PATH}\" || true\n"
+         "which setenv >&/dev/null || test \"${CPLUS_INCLUDE_PATH}\" = \"\" "
+         "&& \\\n"
          "  export CPLUS_INCLUDE_PATH=\""
-      << root
-      << "/include:${CPLUS_INCLUDE_PATH}\"\n"
-         "fi\n\n";
+      << root << "/include\" || true\n";
 
-  out << "# teach static linkers to find librumur\n"
-         "if [ \"${LIBRARY_PATH}x\" = \"x\" ]; then\n"
+  out << "\n"
+         "# teach static linkers to find librumur\n"
+         "which setenv >&/dev/null && test ${?LIBRARY_PATH} -eq 0 && \\\n"
+         "  setenv __UD 1 || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 1 && \\\n"
+         "  setenv LIBRARY_PATH \""
+      << root << '/' << lib
+      << "\" || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 0 && \\\n"
+         "  setenv LIBRARY_PATH \""
+      << root << '/' << lib
+      << ":${LIBRARY_PATH}\" || true\n"
+         "which setenv >&/dev/null && unsetenv __UD || true\n"
+         "which setenv >&/dev/null || test \"${LIBRARY_PATH}\" != \"\" && \\\n"
          "  export LIBRARY_PATH=\""
-      << root << "/" << lib
-      << "\"\n"
-         "else\n"
+      << root << '/' << lib
+      << ":${LIBRARY_PATH}\" || true\n"
+         "which setenv >&/dev/null || test \"${LIBRARY_PATH}\" = \"\" && \\\n"
          "  export LIBRARY_PATH=\""
-      << root << "/" << lib
-      << ":${LIBRARY_PATH}\"\n"
-         "fi\n\n";
+      << root << '/' << lib << "\" || true\n";
 
-  out << "# teach dynamic linkers to find librumur\n"
-         "if [ \"$(uname)\" = \"Darwin\" ]; then # macOS\n"
-         "  if [ \"${DYLD_LIBRARY_PATH}x\" = \"x\" ]; then\n"
-         "    export DYLD_LIBRARY_PATH=\""
-      << root << "/" << lib
-      << "\"\n"
-         "  else\n"
-         "    export DYLD_LIBRARY_PATH=\""
-      << root << "/" << lib
-      << ":${LD_LIBRARY_PATH}\"\n"
-         "  fi\n"
-         "else # non-macOS\n"
-         "  if [ \"${LD_LIBRARY_PATH}x\" = \"x\" ]; then\n"
-         "    export LD_LIBRARY_PATH=\""
-      << root << "/" << lib
-      << "\"\n"
-         "  else\n"
-         "    export LD_LIBRARY_PATH=\""
-      << root << "/" << lib
-      << ":${LD_LIBRARY_PATH}\"\n"
-         "  fi\n"
-         "fi\n\n";
+  out << "\n"
+         "# teach dynamic linkers to find librumur\n"
+         "which setenv >&/dev/null && test ${?DYLD_LIBRARY_PATH} -eq 0 && \\\n"
+         "  setenv __UD 1 || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 1 && \\\n"
+         "  setenv DYLD_LIBRARY_PATH \""
+      << root << '/' << lib
+      << "\" || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 0 && \\\n"
+         "  setenv DYLD_LIBRARY_PATH \""
+      << root << '/' << lib
+      << ":${DYLD_LIBRARY_PATH}\" || true\n"
+         "which setenv >&/dev/null || test \"`uname`\" = \"Darwin\" -a "
+         "\"${DYLD_LIBRARY_PATH}\" != \"\" && \\\n"
+         "  export DYLD_LIBRARY_PATH=\""
+      << root << '/' << lib
+      << ":${DYLD_LIBRARY_PATH}\" || true\n"
+         "which setenv >&/dev/null || test \"`uname`\" = \"Darwin\" -a "
+         "\"${DYLD_LIBRARY_PATH}\" = \"\" && \\\n"
+         "  export DYLD_LIBRARY_PATH=\""
+      << root << '/' << lib
+      << "\" || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 1 && unset "
+         "DYLD_LIBRARY_PATH || true\n"
+         "which setenv >&/dev/null && unsetenv __UD || true\n"
+         "which setenv >&/dev/null && test ${?LD_LIBRARY_PATH} -eq 0 && \\\n"
+         "  setenv __UD 1 || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 1 && \\\n"
+         "  setenv LD_LIBRARY_PATH \""
+      << root << '/' << lib
+      << "\" || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 0 && \\\n"
+         "  setenv LD_LIBRARY_PATH \""
+      << root << '/' << lib
+      << ":${LD_LIBRARY_PATH}\" || true\n"
+         "which setenv >&/dev/null || test \"`uname`\" != \"Darwin\" -a "
+         "\"${LD_LIBRARY_PATH}\" != \"\" && \\\n"
+         "  export LD_LIBRARY_PATH=\""
+      << root << '/' << lib
+      << ":${LD_LIBRARY_PATH}\" || true\n"
+         "which setenv >&/dev/null || test \"`uname`\" != \"Darwin\" -a "
+         "\"${LD_LIBRARY_PATH}\" = \"\" && \\\n"
+         "  export LD_LIBRARY_PATH=\""
+      << root << '/' << lib
+      << "\" || true\n"
+         "which setenv >&/dev/null && test ${?__UD} -eq 1 && unset "
+         "LD_LIBRARY_PATH || true\n"
+         "which setenv >&/dev/null && unsetenv __UD || true\n";
 
-  out << "# teach CMake to find librumurConfig.cmake\n"
-         "export rumur_ROOT=\""
-      << root << "\"\n";
+  out << "\n"
+         "# teach CMake to find librumurConfig.cmake\n"
+         "which setenv >&/dev/null && setenv rumur_ROOT \""
+      << root << "\" || export rumur_ROOT=\"" << root << "\"\n";
 
   free(me);
   return 0;
