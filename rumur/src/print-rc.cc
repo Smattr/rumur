@@ -266,8 +266,9 @@ int print_rc(std::ostream &out) {
 
   out << "\n"
          "# make Rumur tools runnable\n"
-         "which setenv >&/dev/null && setenv PATH \"${PATH}:"
-      << root << "/bin\" || export PATH=\"${PATH}:" << root << "/bin\"\n";
+         "which setenv >&/dev/null && setenv PATH \""
+      << root << "/bin:${PATH}\" || export PATH=\"" << root
+      << "/bin:${PATH}\"\n";
 
   out << "\n"
          "# teach C++ compilers to find librumur’s headers\n"
