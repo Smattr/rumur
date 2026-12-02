@@ -126,10 +126,9 @@ def test_print_rc(
             (ld_library_path / "librumur.so").touch()
             env["LD_LIBRARY_PATH"] = str(ld_library_path)
     elif "LD_LIBRARY_PATH" in env:
-        if platform.system() == "Darwin":
-            del env["DYLD_LIBRARY_PATH"]
-        else:
-            del env["LD_LIBRARY_PATH"]
+        del env["LD_LIBRARY_PATH"]
+    elif "DYLD_LIBRARY_PATH" in env:
+        del env["DYLD_LIBRARY_PATH"]
 
     # the shell should not already be configured with our installed Rumur
     p = subprocess.run(
