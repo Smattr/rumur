@@ -103,7 +103,7 @@ def test_print_rc(
     elif "CPLUS_INCLUDE_PATH" in env:
         del env["CPLUS_INCLUDE_PATH"]
     if LIBRARY_PATH is not None:
-        # create a dummy library so catch mistakes that cause a preset
+        # create a dummy library to catch mistakes that cause a preset
         # $LIBRARY_PATH to take precedence over the one we set
         library_path = tmp_path / LIBRARY_PATH
         library_path.mkdir()
@@ -115,7 +115,7 @@ def test_print_rc(
     elif "LIBRARY_PATH" in env:
         del env["LIBRARY_PATH"]
     if LD_LIBRARY_PATH is not None:
-        # create a dummy library so catch mistakes that cause a preset
+        # create a dummy library to catch mistakes that cause a preset
         # $LD_LIBRARY_PATH to take precedence over the one we set
         ld_library_path = tmp_path / LD_LIBRARY_PATH
         ld_library_path.mkdir()
