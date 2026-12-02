@@ -43,7 +43,7 @@ def install(tmp_path_factory: pytest.TempPathFactory):
     yield prefix
 
 
-@pytest.mark.parametrize("shell", ("bash", "csh", "tcsh", "zsh"))
+@pytest.mark.parametrize("shell", ("bash", "csh", "dash", "tcsh", "zsh"))
 @pytest.mark.parametrize("CPLUS_INCLUDE_PATH", (None, "foo"))
 @pytest.mark.parametrize("LIBRARY_PATH", (None, "bar"))
 @pytest.mark.parametrize("LD_LIBRARY_PATH", (None, "baz"))
@@ -143,7 +143,10 @@ def test_print_rc(
     ), "installed `rumur` is already known by this shell"
 
     # we should be able to source the RC file without error
-    source = f'source "{rcfile}"'
+    if shell == "dash":
+        source = f'. "{rcfile}"'
+    else:
+        source = f'source "{rcfile}"'
     subprocess.run([shell] + args + ["-c", source], check=True, env=env)
 
     # now we are ready to confirm the RC file actually configures what we expect
