@@ -263,7 +263,7 @@ int print_rc(std::ostream &out) {
       << "#   which setenv >&/dev/null || test \"${FOO}\" = \"\" && \\\n"
       << "#     export FOO=\"bar\" || true\n";
 
-  const char is_csh[] = "which setenv >&/dev/null";
+  const char is_csh[] = "unsetenv 2>/dev/null";
 
   out << '\n'
       << "# make Rumur tools runnable\n"

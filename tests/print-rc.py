@@ -43,7 +43,7 @@ def install(tmp_path_factory: pytest.TempPathFactory):
     yield prefix
 
 
-@pytest.mark.parametrize("shell", ("bash", "csh", "tcsh", "zsh"))
+@pytest.mark.parametrize("shell", ("bash", "csh", "dash", "tcsh", "zsh"))
 @pytest.mark.parametrize("CPLUS_INCLUDE_PATH", (None, "foo"))
 @pytest.mark.parametrize("LIBRARY_PATH", (None, "bar"))
 @pytest.mark.parametrize("LD_LIBRARY_PATH", (None, "baz"))
