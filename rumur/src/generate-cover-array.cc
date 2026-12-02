@@ -77,5 +77,7 @@ void generate_cover_array(std::ostream &out, const Model &model) {
   mg.dispatch(model);
   out << "};\n\n";
 
-  out << "static uintmax_t covers[" << ca.get_count() << "];\n\n";
+  out << "static uintmax_t covers[" << ca.get_count() << "];\n"
+      << "static _Thread_local uintmax_t covers_local[" << ca.get_count()
+      << "];\n\n";
 }

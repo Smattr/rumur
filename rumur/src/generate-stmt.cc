@@ -263,8 +263,7 @@ public:
       *out << "if (";
       generate_property(*out, s.property);
       *out << ") {\n"
-           << "  (void)__atomic_fetch_add(&covers[COVER_"
-           << s.property.unique_id << "], 1, __ATOMIC_RELAXED);\n"
+           << "  ++covers_local[COVER_" << s.property.unique_id << "];\n"
            << "}";
       break;
 
