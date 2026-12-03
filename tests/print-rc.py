@@ -43,7 +43,7 @@ def install(tmp_path_factory: pytest.TempPathFactory):
     yield prefix
 
 
-@pytest.mark.parametrize("shell", ("bash", "csh", "tcsh", "zsh"))
+@pytest.mark.parametrize("shell", ("bash", "csh", "dash", "tcsh", "zsh"))
 @pytest.mark.parametrize("CPLUS_INCLUDE_PATH", (None, "foo"))
 @pytest.mark.parametrize("LIBRARY_PATH", (None, "bar"))
 @pytest.mark.parametrize("LD_LIBRARY_PATH", (None, "baz"))
@@ -103,7 +103,7 @@ def test_print_rc(
     elif "CPLUS_INCLUDE_PATH" in env:
         del env["CPLUS_INCLUDE_PATH"]
     if LIBRARY_PATH is not None:
-        # create a dummy library so catch mistakes that cause a preset
+        # create a dummy library to catch mistakes that cause a preset
         # $LIBRARY_PATH to take precedence over the one we set
         library_path = tmp_path / LIBRARY_PATH
         library_path.mkdir()
@@ -115,7 +115,7 @@ def test_print_rc(
     elif "LIBRARY_PATH" in env:
         del env["LIBRARY_PATH"]
     if LD_LIBRARY_PATH is not None:
-        # create a dummy library so catch mistakes that cause a preset
+        # create a dummy library to catch mistakes that cause a preset
         # $LD_LIBRARY_PATH to take precedence over the one we set
         ld_library_path = tmp_path / LD_LIBRARY_PATH
         ld_library_path.mkdir()
@@ -126,10 +126,9 @@ def test_print_rc(
             (ld_library_path / "librumur.so").touch()
             env["LD_LIBRARY_PATH"] = str(ld_library_path)
     elif "LD_LIBRARY_PATH" in env:
-        if platform.system() == "Darwin":
-            del env["DYLD_LIBRARY_PATH"]
-        else:
-            del env["LD_LIBRARY_PATH"]
+        del env["LD_LIBRARY_PATH"]
+    elif "DYLD_LIBRARY_PATH" in env:
+        del env["DYLD_LIBRARY_PATH"]
 
     # the shell should not already be configured with our installed Rumur
     p = subprocess.run(
@@ -144,7 +143,10 @@ def test_print_rc(
     ), "installed `rumur` is already known by this shell"
 
     # we should be able to source the RC file without error
-    source = f'source "{rcfile}"'
+    if shell == "dash":
+        source = f'. "{rcfile}"'
+    else:
+        source = f'source "{rcfile}"'
     subprocess.run([shell] + args + ["-c", source], check=True, env=env)
 
     # now we are ready to confirm the RC file actually configures what we expect
