@@ -1646,6 +1646,8 @@ def test_murphi2uclid(model, tmp_path):
         "cover-basic2.m",
         "cover-miss.m",
         "cover-multiple.m",
+        "cover-no-message.m",
+        "cover-no-message2.m",
         "cover-stmt.m",
         "cover-stmt-miss.m",
         "cover-trivial.m",

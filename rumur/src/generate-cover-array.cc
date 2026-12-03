@@ -40,7 +40,7 @@ public:
     if (n.property.category == Property::COVER) {
       if (n.name == "") {
         // No associated message. Just use the expression itself.
-        *out << "  \"" << to_C_string(*n.property.expr) << "\",\n";
+        *out << "  " << to_C_string(*n.property.expr) << ",\n";
       } else {
         *out << "  \"" << escape(n.name) << "\",\n";
       }
@@ -51,7 +51,7 @@ public:
     if (n.property.category == Property::COVER) {
       if (n.message == "") {
         // No associated message. Just use the expression itself.
-        *out << "  \"" << to_C_string(*n.property.expr) << "\",\n";
+        *out << "  " << to_C_string(*n.property.expr) << ",\n";
       } else {
         *out << "  \"" << escape(n.message) << "\",\n";
       }
