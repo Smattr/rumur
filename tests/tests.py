@@ -1642,6 +1642,8 @@ def test_murphi2uclid(model, tmp_path):
         # `clear` of a complex type
         "clear-complex.m",
         # contains `cover`
+        "cover-and-assume.m",
+        "cover-and-assume2.m",
         "cover-basic.m",
         "cover-basic2.m",
         "cover-miss.m",
