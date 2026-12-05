@@ -1310,7 +1310,7 @@ void generate_model(std::ostream &out, const Model &m) {
                          "      }\n";
                 } else if (isa<Scalarset>(t)) {
 
-                  // figure out if this is a named scalarset (i.e. ony eligible
+                  // figure out if this is a named scalarset (i.e. one eligible
                   // for symmetry reduction)
                   auto id = dynamic_cast<const TypeExprID *>(q.type.get());
 
