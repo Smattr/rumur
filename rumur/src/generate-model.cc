@@ -1281,7 +1281,8 @@ void generate_model(std::ostream &out, const Model &m) {
                     << ": \");\n"
                        "      }\n";
 
-                const Ptr<TypeExpr> t = q.type->resolve();
+                const Ptr<TypeExpr> t =
+                    q.type == nullptr ? nullptr : q.type->resolve();
                 if (auto e = dynamic_cast<const Enum *>(t.get())) {
                   size_t member_index = 0;
                   for (const std::pair<std::string, location> &member :
