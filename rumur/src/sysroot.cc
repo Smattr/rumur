@@ -195,10 +195,8 @@ int print_rc(std::ostream &out) {
     return -1;
   }
   char *const me = resolve(a_me);
-  if (me == nullptr) {
-    free(me);
+  if (me == nullptr)
     return -1;
-  }
 
   // truncate this to the install prefix
   const size_t me_len = strlen(me);
