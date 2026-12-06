@@ -1,4 +1,4 @@
-#include "print-rc.h"
+#include "sysroot.h"
 #include <cassert>
 #include <cerrno>
 #include <cstdint>
@@ -186,19 +186,23 @@ static char *resolve(char *path) {
   return path;
 }
 
-int print_rc(std::ostream &out) {
+/// locate the path we were installed into
+///
+/// For example, if Rumur is at /foo/bar/bin/rumur, this function finds
+/// /foo/bar.
+///
+/// @return Install prefix or null on failure
+static char *get_install_prefix() {
 
   // find a canonical path to myself
   char *const a_me = find_me();
   if (a_me == nullptr) {
     std::cerr << "failed to find the path of the rumur executable\n";
-    return -1;
+    return nullptr;
   }
   char *const me = resolve(a_me);
-  if (me == nullptr) {
-    free(me);
-    return -1;
-  }
+  if (me == nullptr)
+    return nullptr;
 
   // truncate this to the install prefix
   const size_t me_len = strlen(me);
@@ -208,10 +212,29 @@ int print_rc(std::ostream &out) {
     std::cerr << "resolved path " << me << " does not end in " << SUFFIX
               << '\n';
     free(me);
-    return -1;
+    return nullptr;
   }
   me[me_len - SUFFIX_LEN] = '\0';
-  const char *const root = me;
+
+  return me;
+}
+
+int print_install_prefix(std::ostream &out) {
+  char *const root = get_install_prefix();
+  if (root == nullptr)
+    return -1;
+
+  out << root << '\n';
+  free(root);
+
+  return 0;
+}
+
+int print_rc(std::ostream &out) {
+
+  char *const root = get_install_prefix();
+  if (root == nullptr)
+    return -1;
 
   // possible library directories in order of preference
   const char *LIB[] = {"lib", "lib64", "lib32"};
@@ -232,7 +255,7 @@ int print_rc(std::ostream &out) {
   }
   if (lib == nullptr) {
     std::cerr << "failed to find library directory\n";
-    free(me);
+    free(root);
     return -1;
   }
 
@@ -362,6 +385,6 @@ int print_rc(std::ostream &out) {
       << is_csh << " && setenv rumur_ROOT \"" << root
       << "\" || export rumur_ROOT=\"" << root << "\"\n";
 
-  free(me);
+  free(root);
   return 0;
 }

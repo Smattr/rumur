@@ -15,7 +15,7 @@ binary:
 
 .. code-block:: sh
 
-  m4 --include=$(dirname $(which rumur))/../share/rumur/lib …
+  m4 --include=$(rumur --print-install-prefix)/share/rumur/lib …
 
 Using Standard Library Components
 ---------------------------------

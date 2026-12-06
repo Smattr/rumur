@@ -123,6 +123,19 @@ example, if you are compiling on an x86\-64 platform that you know is using
 the upper 16 bits of a pointer will always be zero.
 .RE
 .PP
+\fB\-\-print\-install\-prefix\fR
+.RS
+Print the file system path Rumur was installed to. For custom installations,
+this is the path corresponding to \fBCMAKE_INSTALL_PREFIX\fR during compilation.
+For installations from your system package manager, this is usually the system
+software root.
+.PP
+This option is useful for locating other Rumur components that are built along
+with \fBrumur\fR. For example, this can be used to locate the Rumur Standard
+Library templates,
+\fBecho $(rumur \-\-print\-install\-prefix)/share/rumur/lib\fR.
+.RE
+.PP
 \fB\-\-print\-rc\fR
 .RS
 Print an RC setup script for Rumur and then exit. The output from this option
