@@ -1,4 +1,4 @@
-#include "print-rc.h"
+#include "sysroot.h"
 #include <cassert>
 #include <cerrno>
 #include <cstdint>

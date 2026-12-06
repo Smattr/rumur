@@ -52,7 +52,6 @@ add_executable(rumur
   src/optimise-field-ordering.cc
   src/options.cc
   src/output.cc
-  src/print-rc.cc
   src/prints-scalarsets.cc
   src/process.cc
   src/smt/define-enum-members.cc
@@ -63,6 +62,7 @@ add_executable(rumur
   src/smt/translate.cc
   src/smt/typeexpr-to-smt.cc
   src/symmetry-reduction.cc
+  src/sysroot.cc
   src/utils.cc
   src/ValueType.cc)
 

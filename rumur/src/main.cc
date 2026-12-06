@@ -7,10 +7,10 @@
 #include "log.h"
 #include "optimise-field-ordering.h"
 #include "options.h"
-#include "print-rc.h"
 #include "resources.h"
 #include "smt/except.h"
 #include "smt/simplify.h"
+#include "sysroot.h"
 #include "utils.h"
 #include <algorithm>
 #include <cassert>
