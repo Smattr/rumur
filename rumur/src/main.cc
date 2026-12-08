@@ -61,6 +61,7 @@ static void parse_args(int argc, char **argv) {
       OPT_OUTPUT_FORMAT,
       OPT_PACK_STATE,
       OPT_POINTER_BITS,
+      OPT_PRINT_FILE_NAME,
       OPT_PRINT_INSTALL_PREFIX,
       OPT_PRINT_RC,
       OPT_REORDER_FIELDS,
@@ -94,6 +95,7 @@ static void parse_args(int argc, char **argv) {
         {"output-format", required_argument, 0, OPT_OUTPUT_FORMAT},
         {"pack-state", required_argument, 0, OPT_PACK_STATE},
         {"pointer-bits", required_argument, 0, OPT_POINTER_BITS},
+        {"print-file-name", required_argument, 0, OPT_PRINT_FILE_NAME},
         {"print-install-prefix", no_argument, 0, OPT_PRINT_INSTALL_PREFIX},
         {"print-rc", no_argument, 0, OPT_PRINT_RC},
         {"quiet", no_argument, 0, 'q'},
@@ -311,6 +313,11 @@ static void parse_args(int argc, char **argv) {
         }
       }
       break;
+
+    case OPT_PRINT_FILE_NAME: { // --print-file-name …
+      const int rc = print_file_name(std::cout, optarg);
+      exit(rc == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    }
 
     case OPT_PRINT_INSTALL_PREFIX: { // --print-install-prefix
       const int rc = print_install_prefix(std::cout);

@@ -5,6 +5,13 @@
 
 #include <iostream>
 
+/// print the absolute path of a library installed with Rumur
+///
+/// @param out Stream to print library path to
+/// @param filename Library name to search for
+/// @return 0 on success
+int print_file_name(std::ostream &out, const char *filename);
+
 /// print install prefix
 ///
 /// @param out Stream to print install prefix to

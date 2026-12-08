@@ -123,6 +123,27 @@ example, if you are compiling on an x86\-64 platform that you know is using
 the upper 16 bits of a pointer will always be zero.
 .RE
 .PP
+\fB\-\-print\-file\-name\fR \fINAME\fR
+.RS
+Print the absolute path to the library installed with Rumur, librumur. Several
+forms are accepted:
+.RS
+.IP \[bu] 2
+\fB\-\-print\-file\-name\fR \fBlibrumur.a\fR Look for a static library
+.IP \[bu]
+\fB\-\-print\-file\-name\fR \fBlibrumur.dylib\fR Look for a macOS dynamic
+library
+.IP \[bu]
+\fB\-\-print\-file\-name\fR \fBlibrumur.so\fR Look for a shared object library
+.IP \[bu]
+\fB\-\-print\-file\-name\fR \fBlibrumur\fR Look for the first found of any of
+the above
+.RE
+.PP
+This option is useful in build system rules when compiling tools that link
+against librumur.
+.RE
+.PP
 \fB\-\-print\-install\-prefix\fR
 .RS
 Print the file system path Rumur was installed to. For custom installations,
