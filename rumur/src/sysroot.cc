@@ -252,6 +252,11 @@ int print_rc(std::ostream &out) {
       lib = l;
       break;
     }
+    const std::string libdy = std::string(root) + "/" + l + "/librumur.dylib";
+    if (access(libdy.c_str(), F_OK) == 0) {
+      lib = l;
+      break;
+    }
   }
   if (lib == nullptr) {
     std::cerr << "failed to find library directory\n";
