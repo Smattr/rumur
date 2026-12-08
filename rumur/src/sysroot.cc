@@ -219,6 +219,52 @@ static char *get_install_prefix() {
   return me;
 }
 
+/// possible library directories in order of preference
+static const char *LIB[] = {"lib", "lib64", "lib32"};
+
+int print_file_name(std::ostream &out, const char *filename) {
+  assert(filename != nullptr);
+
+  char *const root = get_install_prefix();
+  if (root == nullptr)
+    return -1;
+
+  // files we support finding, in priority order
+  const char *NAME[] = {"librumur.a", "librumur.so", "librumur.dylib"};
+
+  for (const char *name : NAME) {
+    if (strcmp(name, filename) != 0)
+      continue;
+    for (const char *l : LIB) {
+      const std::string lib = std::string(root) + "/" + l + "/" + filename;
+      if (access(lib.c_str(), F_OK) == 0) {
+        out << lib << '\n';
+        return 0;
+      }
+    }
+    std::cerr << "failed to find " << filename << '\n';
+    return -1;
+  }
+
+  // treat “librumur” as an alias for anything in `NAME`
+  if (strcmp(filename, "librumur") == 0) {
+    for (const char *l : LIB) {
+      for (const char *name : NAME) {
+        const std::string lib = std::string(root) + "/" + l + "/" + name;
+        if (access(lib.c_str(), F_OK) == 0) {
+          out << lib << '\n';
+          return 0;
+        }
+      }
+    }
+    std::cerr << "failed to find " << filename << '\n';
+    return -1;
+  }
+
+  std::cerr << "unsupported file name: " << filename << '\n';
+  return -1;
+}
+
 int print_install_prefix(std::ostream &out) {
   char *const root = get_install_prefix();
   if (root == nullptr)
@@ -236,9 +282,6 @@ int print_rc(std::ostream &out) {
   if (root == nullptr)
     return -1;
 
-  // possible library directories in order of preference
-  const char *LIB[] = {"lib", "lib64", "lib32"};
-
   // figure out which library directory was installed into
   const char *lib = nullptr;
   for (const char *l : LIB) {
@@ -249,6 +292,11 @@ int print_rc(std::ostream &out) {
     }
     const std::string libso = std::string(root) + "/" + l + "/librumur.so";
     if (access(libso.c_str(), F_OK) == 0) {
+      lib = l;
+      break;
+    }
+    const std::string libdy = std::string(root) + "/" + l + "/librumur.dylib";
+    if (access(libdy.c_str(), F_OK) == 0) {
       lib = l;
       break;
     }
