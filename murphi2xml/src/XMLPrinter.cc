@@ -815,15 +815,7 @@ void XMLPrinter::visit_startstate(const StartState &n) {
   o << "<startstate name=\"" << xml_escape(n.name) << "\" ";
   add_location(n);
   o << ">";
-  if (!n.quantifiers.empty()) {
-    sync_to(n.quantifiers[0]);
-    o << "<quantifiers>";
-    for (const Quantifier &q : n.quantifiers) {
-      sync_to(q);
-      dispatch(q);
-    }
-    o << "</quantifiers>";
-  }
+  assert(n.quantifiers.empty() && "encountered flattened start state");
   if (!n.decls.empty()) {
     sync_to(*n.decls[0]);
     o << "<decls>";
