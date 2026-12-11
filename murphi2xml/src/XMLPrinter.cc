@@ -781,15 +781,7 @@ void XMLPrinter::visit_simplerule(const SimpleRule &n) {
   o << "<simplerule name=\"" << xml_escape(n.name) << "\" ";
   add_location(n);
   o << ">";
-  if (!n.quantifiers.empty()) {
-    sync_to(n.quantifiers[0]);
-    o << "<quantifiers>";
-    for (const Quantifier &q : n.quantifiers) {
-      sync_to(q);
-      dispatch(q);
-    }
-    o << "</quantifiers>";
-  }
+  assert(n.quantifiers.empty() && "encountered flattened simple rule");
   if (n.guard != nullptr) {
     sync_to(*n.guard);
     o << "<guard>";
