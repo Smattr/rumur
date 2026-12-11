@@ -768,17 +768,6 @@
         </attribute>
       </optional>
       <ref name="content"/>
-      <optional>
-        <element name="quantifiers">
-          <zeroOrMore>
-            <choice>
-              <ref name="quantifier"/>
-              <ref name="content"/>
-            </choice>
-          </zeroOrMore>
-        </element>
-        <ref name="content"/>
-      </optional>
       <ref name="property"/>
       <ref name="content"/>
     </element>
@@ -978,26 +967,6 @@
       </optional>
       <ref name="content"/>
       <optional>
-        <element name="quantifiers">
-          <zeroOrMore>
-            <choice>
-              <element name="quantifier">
-                <ref name="location"/>
-                <attribute name="name">
-                  <ref name="identifier"/>
-                </attribute>
-                <ref name="content"/>
-                <element name="type">
-                  <ref name="typeexpr"/>
-                </element>
-              </element>
-              <ref name="content"/>
-            </choice>
-          </zeroOrMore>
-        </element>
-        <ref name="content"/>
-      </optional>
-      <optional>
         <element name="guard">
           <ref name="content"/>
           <ref name="expr"/>
@@ -1025,26 +994,6 @@
         </attribute>
       </optional>
       <ref name="content"/>
-      <optional>
-        <element name="quantifiers">
-          <zeroOrMore>
-            <choice>
-              <element name="quantifier">
-                <ref name="location"/>
-                <attribute name="name">
-                  <ref name="identifier"/>
-                </attribute>
-                <ref name="content"/>
-                <element name="type">
-                  <ref name="typeexpr"/>
-                </element>
-              </element>
-              <ref name="content"/>
-            </choice>
-          </zeroOrMore>
-        </element>
-        <ref name="content"/>
-      </optional>
       <optional>
         <ref name="decls"/>
         <ref name="content"/>
