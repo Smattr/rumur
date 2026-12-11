@@ -941,16 +941,7 @@
         <element name="quantifiers">
           <zeroOrMore>
             <choice>
-              <element name="quantifier">
-                <ref name="location"/>
-                <attribute name="name">
-                  <ref name="identifier"/>
-                </attribute>
-                <ref name="content"/>
-                <element name="type">
-                  <ref name="typeexpr"/>
-                </element>
-              </element>
+              <ref name="quantifier"/>
               <ref name="content"/>
             </choice>
           </zeroOrMore>
