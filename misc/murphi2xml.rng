@@ -768,17 +768,6 @@
         </attribute>
       </optional>
       <ref name="content"/>
-      <optional>
-        <element name="quantifiers">
-          <zeroOrMore>
-            <choice>
-              <ref name="quantifier"/>
-              <ref name="content"/>
-            </choice>
-          </zeroOrMore>
-        </element>
-        <ref name="content"/>
-      </optional>
       <ref name="property"/>
       <ref name="content"/>
     </element>

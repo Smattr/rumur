@@ -1,4 +1,5 @@
 #include "XMLPrinter.h"
+#include <cassert>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -623,15 +624,7 @@ void XMLPrinter::visit_propertyrule(const PropertyRule &n) {
   o << "<propertyrule name=\"" << xml_escape(n.name) << "\" ";
   add_location(n);
   o << ">";
-  if (!n.quantifiers.empty()) {
-    sync_to(n.quantifiers[0]);
-    o << "<quantifiers>";
-    for (const Quantifier &q : n.quantifiers) {
-      sync_to(q);
-      dispatch(q);
-    }
-    o << "</quantifiers>";
-  }
+  assert(n.quantifiers.empty() && "encountered flattened property rule");
   sync_to(n.property);
   dispatch(n.property);
   sync_to(n.loc.end);
