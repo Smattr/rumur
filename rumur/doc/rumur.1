@@ -167,6 +167,16 @@ Library templates,
 \fBecho $(rumur \-\-print\-install\-prefix)/share/rumur/lib\fR.
 .RE
 .PP
+\fB\-\-print\-ldflags\fR
+.RS
+Print command line options to pass to the C++ linker when compiling a program
+that uses librumur. This option is useful in build system rules.
+.PP
+This is intended as a convenience for users who have installed Rumur in a custom
+directory. If Rumur is installed system-wide into your default directories, your
+C++ compiler already knows how to find librumur.
+.RE
+.PP
 \fB\-\-print\-rc\fR
 .RS
 Print an RC setup script for Rumur and then exit. The output from this option

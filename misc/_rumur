@@ -18,6 +18,7 @@ _arguments \
   '--print-cxxflags[output C++ compiler flags]' \
   '--print-file-name[locate librumur]name' \
   '--print-install-prefix[output installation root]' \
+  '--print-ldflags[output C++ linker flags]' \
   '--print-rc[output RC setup script]' \
   {--quiet,-q}'[suppress output while generating verifier]' \
   '--reorder-fields[optimise state variable and record field order]: :(on off)' \

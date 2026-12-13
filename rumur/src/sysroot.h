@@ -24,6 +24,12 @@ int print_file_name(std::ostream &out, const char *filename);
 /// @return 0 on success
 int print_install_prefix(std::ostream &out);
 
+/// print flags to pass to the C++ linker when using librumur
+///
+/// @param out Stream to print library path to
+/// @return 0 on success
+int print_ldflags(std::ostream &out);
+
 /// print RC setup script
 ///
 /// @param out Stream to print script to
