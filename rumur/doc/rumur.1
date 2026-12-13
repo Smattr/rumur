@@ -123,6 +123,16 @@ example, if you are compiling on an x86\-64 platform that you know is using
 the upper 16 bits of a pointer will always be zero.
 .RE
 .PP
+\fB\-\-print\-cxxflags\fR
+.RS
+Print command line options to pass to the C++ compiler when compiling a program
+that uses librumur. This option is useful in build system rules.
+.PP
+This is intended as a convenience for users who have installed Rumur in a custom
+directory. If Rumur is installed system-wide into your default directories, your
+C++ compiler already knows how to find librumur.
+.RE
+.PP
 \fB\-\-print\-file\-name\fR \fINAME\fR
 .RS
 Print the absolute path to the library installed with Rumur, librumur. Several

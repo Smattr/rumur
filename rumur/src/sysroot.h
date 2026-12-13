@@ -5,6 +5,12 @@
 
 #include <iostream>
 
+/// print flags to pass to the C++ compiler when using librumur
+///
+/// @param out Stream to print library path to
+/// @return 0 on success
+int print_cxxflags(std::ostream &out);
+
 /// print the absolute path of a library installed with Rumur
 ///
 /// @param out Stream to print library path to

@@ -219,6 +219,16 @@ static char *get_install_prefix() {
   return me;
 }
 
+int print_cxxflags(std::ostream &out) {
+
+  char *const root = get_install_prefix();
+  if (root == nullptr)
+    return -1;
+
+  out << "-I" << root << "/include\n";
+  return 0;
+}
+
 /// possible library directories in order of preference
 static const char *LIB[] = {"lib", "lib64", "lib32"};
 
