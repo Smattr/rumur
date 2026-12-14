@@ -5,6 +5,12 @@
 
 #include <iostream>
 
+/// print flags to pass to the C++ compiler when using librumur
+///
+/// @param out Stream to print library path to
+/// @return 0 on success
+int print_cxxflags(std::ostream &out);
+
 /// print the absolute path of a library installed with Rumur
 ///
 /// @param out Stream to print library path to
@@ -17,6 +23,12 @@ int print_file_name(std::ostream &out, const char *filename);
 /// @param out Stream to print install prefix to
 /// @return 0 on success
 int print_install_prefix(std::ostream &out);
+
+/// print flags to pass to the C++ linker when using librumur
+///
+/// @param out Stream to print library path to
+/// @return 0 on success
+int print_ldflags(std::ostream &out);
 
 /// print RC setup script
 ///
