@@ -580,8 +580,11 @@ static void parse_args(int argc, char **argv) {
 }
 
 static bool use_colors() {
-  if (options.color == Color::AUTO)
-    options.color = isatty(STDERR_FILENO) ? Color::ON : Color::OFF;
+  if (options.color == Color::AUTO) {
+    const char *const no_color = getenv("NO_COLOR");
+    options.color =
+        (!no_color && isatty(STDERR_FILENO)) ? Color::ON : Color::OFF;
+  }
   return options.color == Color::ON;
 }
 

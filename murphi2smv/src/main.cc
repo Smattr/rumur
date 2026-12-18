@@ -130,8 +130,10 @@ static std::shared_ptr<std::istream> make_stdin_buf() {
 static std::ostream &output() { return out == nullptr ? std::cout : *out; }
 
 static bool use_colors() {
-  if (color == AUTO)
-    color = isatty(STDERR_FILENO) ? ON : OFF;
+  if (color == AUTO) {
+    const char *const no_color = getenv("NO_COLOR");
+    color = (!no_color && isatty(STDERR_FILENO)) ? ON : OFF;
+  }
   return color == ON;
 }
 

@@ -18,8 +18,9 @@ states.
 \fB\-\-colour\fR [\fBauto\fR | \fBoff\fR | \fBon\fR]
 .RS
 Enable or disable the use of ANSI colour codes in the verifier's output. The
-default is \fBauto\fR, to auto-detect based on whether the verifier's stdout is
-a TTY.
+default is \fBauto\fR, to auto-detect based on firstly whether the environment
+variable \fBNO_COLOR\fR is set and if not then secondly on whether the
+verifier's stdout is a TTY.
 .RE
 .PP
 \fB\-\-counterexample\-trace\fR [\fBdiff\fR | \fBfull\fR | \fBoff\fR]
@@ -406,6 +407,14 @@ solver on a separate line.
 Disable or enable using the SMT solver to simplify the input model. By default,
 this is automatic, in that it is turned \fBon\fR if you use any of the other SMT
 options or \fBoff\fR if you do not use them.
+.RE
+.SH ENVIRONMENT
+The behaviour of \fBrumur\fR is affected by the following environment variables.
+.PP
+\fBNO_COLOR\fR
+.RS
+If \fBNO_COLOR\fR is set and \fB\-\-colour\fR is either not passed or set to
+\fBauto\fR, \fBrumur\fR behaves as if \fB\-\-colour=off\fR was passed.
 .RE
 .SH AUTHOR
 All comments, questions and complaints should be directed to Matthew Fernandez

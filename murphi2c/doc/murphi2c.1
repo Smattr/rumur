@@ -26,7 +26,8 @@ for more information about Rumur or Murphi.
 \fB\-\-colour\fR [\fBauto\fR | \fBoff\fR | \fBon\fR]
 .RS
 Enable or disable the use of ANSI colour codes in error messages. The default is
-\fBauto\fR, to auto-detect based on whether stderr is a TTY.
+\fBauto\fR, to auto-detect based on firstly whether the environment variable
+\fBNO_COLOR\fR is set and if not then secondly on whether stderr is a TTY.
 .RE
 .PP
 \fB\-\-header\fR
@@ -101,6 +102,15 @@ is the case, the produced structs will be packed (using
 \fB__attribute__((packed))\fR)
 .nh
 to ensure they can be compared with \fBmemcmp\fR.
+.SH ENVIRONMENT
+The behaviour of \fBmurphi2c\fR is affected by the following environment
+variables.
+.PP
+\fBNO_COLOR\fR
+.RS
+If \fBNO_COLOR\fR is set and \fB\-\-colour\fR is either not passed or set to
+\fBauto\fR, \fBmurphi2c\fR behaves as if \fB\-\-colour=off\fR was passed.
+.RE
 .SH SEE ALSO
 rumur(1)
 .SH AUTHOR

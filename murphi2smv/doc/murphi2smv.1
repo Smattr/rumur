@@ -13,7 +13,8 @@ for more information about Rumur or Murphi.
 \fB\-\-colour\fR [\fBauto\fR | \fBoff\fR | \fBon\fR]
 .RS
 Enable or disable the use of ANSI colour codes in error messages. The default is
-\fBauto\fR, to auto-detect based on whether stderr is a TTY.
+\fBauto\fR, to auto-detect based on firstly whether the environment variable
+\fBNO_COLOR\fR is set and if not then secondly on whether stderr is a TTY.
 .RE
 .PP
 \fB\-\-help\fR or \fB\-?\fR
@@ -121,6 +122,15 @@ overflow.
 Murphi rule-local declarations and variables have no equivalent in SMV. These
 are emitted using SMV syntax but will need to be moved to a valid location
 within the SMV output.
+.SH ENVIRONMENT
+The behaviour of \fBmurphi2smv\fR is affected by the following environment
+variables.
+.PP
+\fBNO_COLOR\fR
+.RS
+If \fBNO_COLOR\fR is set and \fB\-\-colour\fR is either not passed or set to
+\fBauto\fR, \fBmurphi2smv\fR behaves as if \fB\-\-colour=off\fR was passed.
+.RE
 .SH SEE ALSO
 rumur(1)
 .SH AUTHOR
