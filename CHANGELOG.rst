@@ -1,6 +1,61 @@
 Change log
 ==========
 
+v2026.12.20
+-----------
+
+User-facing changes
+~~~~~~~~~~~~~~~~~~~
+* Bug fix: coverage that is suppressed by an assumption is no longer incorrectly
+  counted (commit cc2a605a82a72998d982fe9ac8133858c75d0a51).
+* Bug fix: ``cover`` properties/statements with no message no longer cause the
+  generation of malformed code (commits
+  c1bd67b0aba7fc0d0ff0bb3ca670e5c1b1d00480,
+  db824c1f940ed09f7fe6a716e6ff46e84be7e759).
+* Bug fix: rulesets using ``:=`` syntax no longer cause crashes during code
+  generation (commits 492c0d666821d11b8c45254a98ec0464900dd2a9,
+  42d3c851cbf2aac1ee9a366c9dc75e9c7faf9fde).
+* Sandboxing support has been removed on macOS ≥ 27 (Golden Gate). The
+  underlying platform API that was being used for this has been removed in macOS
+  27 with no viable replacement (commit
+  93472fccd2ff5ab47fb9080cbbac6e35e384d3cb).
+* ``rumur`` supports a new command line option, ``--print-rc``, for producing a
+  shell script to configure an environment to find a custom installation path
+  of Rumur (commits b1b1e48305f3bb9c598dfd0b432a5ddfaa6df10f,
+  69f9b7a660a0ec5a5090a7f0abe99584b68ef9da,
+  b833e9958ae982f6466f53e1314105d911824ebc,
+  738df1498b234477fcc6ac3e8a953494b0387e56,
+  19303811a5eb688dc0173d61fea49dcf13599514,
+  c85aa4d33735025c5ad210f18f9d5d0d3cfd6472,
+  b9940f2e244fe2638b98d603f49dd15f6261f62c,
+  54dba79d7b9ac99948c9885fa8d69f26bbf3b390).
+* ``rumur`` supports a new command line option, ``--print-install-prefix``, for
+  printing the path to a custom installation of Rumur (commit
+  e21d2504938db698381625085f19c77601163e0b,
+  54dba79d7b9ac99948c9885fa8d69f26bbf3b390).
+* ``rumur`` supports a new command line option, ``--print-file-name``, for
+  printing the path to a custom installation of librumur (commit
+  6dc7c268f49e195a5080708d0bbef6a42817a5e2).
+* ``rumur`` supports a new command line option, ``--print-cxxflags``, for
+  printing C++ compiler flags to pass when compiling a program that uses
+  librumur (commit f3cedabd6f6a39cc7f0e261e8a017d0d5b7f15ad).
+* ``rumur`` supports a new command line option, ``--print-ldflags``, for
+  printing linker flags to pass when compiling a program that uses librumur
+  (commit 282fa093f7b020d2921f6dbe287ce5cae96fb10e).
+* Rumur tools recognise the ``$NO_COLOR`` environment variable as a way of
+  disabling colourised output, https://no-color.org/ (commit
+  a3aa767d50b53570ccbd9dd371ceff3043b9ad84).
+* Some ``-Wstring-conversion`` compiler warnings when compiling the generated
+  checker have been fixed (commit e7907065773e114f6b9b9c171ad87cfd9965f97b).
+* Pointer compression is now implemented for aarch64 in addition to x86-64. This
+  may result in memory savings when checking large models on aarch64 (commit
+  fd07553838e07135c2736aad096370f6ca89d3d8).
+
+Internal changes
+~~~~~~~~~~~~~~~~
+* Breaking change: ``Symtab::lookup`` now returns a raw pointer (commit
+  d479f8b3f900d749e1b4e8c2d3c6baaa4715c030).
+
 v2026.09.13
 -----------
 

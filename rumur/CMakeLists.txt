@@ -62,6 +62,7 @@ add_executable(rumur
   src/smt/translate.cc
   src/smt/typeexpr-to-smt.cc
   src/symmetry-reduction.cc
+  src/sysroot.cc
   src/utils.cc
   src/ValueType.cc)
 

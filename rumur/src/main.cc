@@ -10,6 +10,7 @@
 #include "resources.h"
 #include "smt/except.h"
 #include "smt/simplify.h"
+#include "sysroot.h"
 #include "utils.h"
 #include <algorithm>
 #include <cassert>
@@ -60,6 +61,11 @@ static void parse_args(int argc, char **argv) {
       OPT_OUTPUT_FORMAT,
       OPT_PACK_STATE,
       OPT_POINTER_BITS,
+      OPT_PRINT_CXXFLAGS,
+      OPT_PRINT_FILE_NAME,
+      OPT_PRINT_INSTALL_PREFIX,
+      OPT_PRINT_LDFLAGS,
+      OPT_PRINT_RC,
       OPT_REORDER_FIELDS,
       OPT_SANDBOX,
       OPT_SCALARSET_SCHEDULES,
@@ -91,6 +97,11 @@ static void parse_args(int argc, char **argv) {
         {"output-format", required_argument, 0, OPT_OUTPUT_FORMAT},
         {"pack-state", required_argument, 0, OPT_PACK_STATE},
         {"pointer-bits", required_argument, 0, OPT_POINTER_BITS},
+        {"print-cxxflags", no_argument, 0, OPT_PRINT_CXXFLAGS},
+        {"print-file-name", required_argument, 0, OPT_PRINT_FILE_NAME},
+        {"print-install-prefix", no_argument, 0, OPT_PRINT_INSTALL_PREFIX},
+        {"print-ldflags", no_argument, 0, OPT_PRINT_LDFLAGS},
+        {"print-rc", no_argument, 0, OPT_PRINT_RC},
         {"quiet", no_argument, 0, 'q'},
         {"reorder-fields", required_argument, 0, OPT_REORDER_FIELDS},
         {"sandbox", required_argument, 0, OPT_SANDBOX},
@@ -306,6 +317,31 @@ static void parse_args(int argc, char **argv) {
         }
       }
       break;
+
+    case OPT_PRINT_CXXFLAGS: { // --print-cxxflags
+      const int rc = print_cxxflags(std::cout);
+      exit(rc == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    }
+
+    case OPT_PRINT_FILE_NAME: { // --print-file-name …
+      const int rc = print_file_name(std::cout, optarg);
+      exit(rc == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    }
+
+    case OPT_PRINT_INSTALL_PREFIX: { // --print-install-prefix
+      const int rc = print_install_prefix(std::cout);
+      exit(rc == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    }
+
+    case OPT_PRINT_LDFLAGS: { // --print-ldflags
+      const int rc = print_ldflags(std::cout);
+      exit(rc == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    }
+
+    case OPT_PRINT_RC: { // --print-rc
+      const int rc = print_rc(std::cout);
+      exit(rc == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    }
 
     case OPT_SYMMETRY_REDUCTION: // --symmetry-reduction ...
       if (strcmp(optarg, "off") == 0) {
@@ -544,8 +580,11 @@ static void parse_args(int argc, char **argv) {
 }
 
 static bool use_colors() {
-  if (options.color == Color::AUTO)
-    options.color = isatty(STDERR_FILENO) ? Color::ON : Color::OFF;
+  if (options.color == Color::AUTO) {
+    const char *const no_color = getenv("NO_COLOR");
+    options.color =
+        (!no_color && isatty(STDERR_FILENO)) ? Color::ON : Color::OFF;
+  }
   return options.color == Color::ON;
 }
 

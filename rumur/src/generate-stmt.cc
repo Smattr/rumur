@@ -1,3 +1,4 @@
+#include "../../common/compiler.h"
 #include "../../common/escape.h"
 #include "../../common/isa.h"
 #include "generate.h"
@@ -32,7 +33,9 @@ static void clear(std::ostream &out, const TypeExpr &t,
   if (auto a = dynamic_cast<const Array *>(type.get())) {
 
     // The number of elements in this array as a C code string
-    mpz_class ic = a->index_type->count() - 1;
+    const mpz_class ic_with_undefined = a->index_type->count();
+    assert(ic_with_undefined > 0);
+    const mpz_class ic = ic_with_undefined - 1;
     const std::string ub = "((size_t)" + ic.get_str() + "ull)";
 
     // The bit size of each array element as a C code string
@@ -82,7 +85,7 @@ static void clear(std::ostream &out, const TypeExpr &t,
   assert(!isa<Multiset>(type) &&
          "multiset not rejected prior to code generation");
 
-  assert(!"unreachable");
+  UNREACHABLE();
 }
 
 namespace {
@@ -209,18 +212,18 @@ public:
   }
 
   void visit_multisetadd(const MultisetAdd &) final {
-    assert(!"multisetadd not rejected during check()");
-    __builtin_unreachable();
+    assert(0 && "multisetadd not rejected during check()");
+    UNREACHABLE();
   }
 
   void visit_multisetremove(const MultisetRemove &) final {
-    assert(!"multisetremove not rejected during check()");
-    __builtin_unreachable();
+    assert(0 && "multisetremove not rejected during check()");
+    UNREACHABLE();
   }
 
   void visit_multisetremovepred(const MultisetRemovePred &) final {
-    assert(!"multisetremovepred not rejected during check()");
-    __builtin_unreachable();
+    assert(0 && "multisetremovepred not rejected during check()");
+    UNREACHABLE();
   }
 
   void visit_procedurecall(const ProcedureCall &s) final {
@@ -260,8 +263,7 @@ public:
       *out << "if (";
       generate_property(*out, s.property);
       *out << ") {\n"
-           << "  (void)__atomic_fetch_add(&covers[COVER_"
-           << s.property.unique_id << "], 1, __ATOMIC_RELAXED);\n"
+           << "  ++covers_local[COVER_" << s.property.unique_id << "];\n"
            << "}";
       break;
 
@@ -313,7 +315,7 @@ public:
       }
       if (!e->members.empty())
         *out << "else {\n"
-             << "  assert(\"illegal value read from enum expression\");\n"
+             << "  ASSERT(0 && \"illegal value read from enum expression\");\n"
              << "}\n";
 
       *out << "}";

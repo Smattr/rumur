@@ -21,7 +21,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# make asprintf(), mkostemp() prototypes visible
+# make asprintf(), mkostemp(), pipe2() prototypes visible
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_compile_definitions(_GNU_SOURCE)
 endif()
@@ -39,6 +39,10 @@ CHECK_CXX_COMPILER_FLAG(-Wcast-align HAS_WARNING_CAST_ALIGN)
 if(HAS_WARNING_CAST_ALIGN)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wcast-align")
 endif()
+CHECK_CXX_COMPILER_FLAG(-Wconversion HAS_WARNING_CONVERSION)
+if(HAS_WARNING_CONVERSION)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wconversion")
+endif()
 CHECK_CXX_COMPILER_FLAG(-Wlogical-op HAS_WARNING_LOGICAL_OP)
 if(HAS_WARNING_LOGICAL_OP)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wlogical-op")
@@ -50,6 +54,15 @@ endif()
 CHECK_CXX_COMPILER_FLAG(-Wpointer-arith HAS_WARNING_POINTER_ARITH)
 if(HAS_WARNING_POINTER_ARITH)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wpointer-arith")
+endif()
+CHECK_CXX_COMPILER_FLAG(-Wsign-conversion HAS_WARNING_SIGN_CONVERSION)
+if(HAS_WARNING_SIGN_CONVERSION)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wsign-conversion")
+endif()
+CHECK_CXX_COMPILER_FLAG(-Wunreachable-code-aggressive
+                        HAS_WARNING_UNREACHABLE_CODE_AGGRESSIVE)
+if(HAS_WARNING_UNREACHABLE_CODE_AGGRESSIVE)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wunreachable-code-aggressive")
 endif()
 include(CheckCCompilerFlag)
 CHECK_C_COMPILER_FLAG(-Wall HAS_C_WARNING_ALL)
@@ -63,6 +76,10 @@ endif()
 CHECK_C_COMPILER_FLAG(-Wcast-align=strict HAS_C_WARNING_CAST_ALIGN_STRICT)
 if(HAS_C_WARNING_CAST_ALIGN_STRICT)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wcast-align=strict")
+endif()
+CHECK_C_COMPILER_FLAG(-Wconversion HAS_C_WARNING_CONVERSION)
+if(HAS_C_WARNING_CONVERSION)
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wconversion")
 endif()
 CHECK_C_COMPILER_FLAG(-Wformat=2 HAS_C_WARNING_FORMAT_2)
 if(HAS_C_WARNING_FORMAT_2)
@@ -96,14 +113,14 @@ CHECK_C_COMPILER_FLAG(-Wundef HAS_C_WARNING_UNDEF)
 if(HAS_C_WARNING_UNDEF)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wundef")
 endif()
+CHECK_C_COMPILER_FLAG(-Wunreachable-code-aggressive
+                      HAS_C_WARNING_UNREACHABLE_CODE_AGGRESSIVE)
+if(HAS_C_WARNING_UNREACHABLE_CODE_AGGRESSIVE)
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wunreachable-code-aggressive")
+endif()
 CHECK_C_COMPILER_FLAG(-Wwrite-strings HAS_C_WARNING_WRITE_STRINGS)
 if(HAS_C_WARNING_WRITE_STRINGS)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wwrite-strings")
-endif()
-
-# make mkostemp(), pipe2() prototype visible
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  add_definitions(-D_GNU_SOURCE)
 endif()
 
 # Enable --as-needed, present on GNU ld on Linux, to minimise dependencies.
@@ -151,18 +168,26 @@ add_subdirectory(tests/murphi-comment-ls)
 set(
   TEST_PATH "${CMAKE_CURRENT_BINARY_DIR}/tests/murphi-comment-ls:${TEST_PATH}"
 )
+add_subdirectory(tests/platform-probe)
 add_subdirectory(tests/union-array-width)
 set(
   TEST_PATH "${CMAKE_CURRENT_BINARY_DIR}/tests/union-array-width:${TEST_PATH}"
 )
 
 add_custom_target(check
+  COMMAND ${CMAKE_CURRENT_BINARY_DIR}/tests/platform-probe/platform-probe
   COMMAND env
     "PATH=${TEST_PATH}"
     "CPLUS_INCLUDE_PATH=${TEST_INC}"
     "LIBRARY_PATH=${CMAKE_CURRENT_BINARY_DIR}/librumur"
     "LD_LIBRARY_PATH=${CMAKE_CURRENT_BINARY_DIR}/librumur"
-    python3 -m pytest --capture=no
+    python3 "${CMAKE_CURRENT_SOURCE_DIR}/tests/tests.py"
+  COMMAND env
+    "PATH=${TEST_PATH}"
+    "CPLUS_INCLUDE_PATH=${TEST_INC}"
+    "LIBRARY_PATH=${CMAKE_CURRENT_BINARY_DIR}/librumur"
+    "LD_LIBRARY_PATH=${CMAKE_CURRENT_BINARY_DIR}/librumur"
+    python3 -m pytest
       --override-ini=cache_dir=${CMAKE_CURRENT_BINARY_DIR} --verbose --verbose
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/tests.py
   COMMENT "Running test suite"
@@ -174,5 +199,6 @@ add_dependencies(check
 if(NOT CMAKE_CROSSCOMPILING)
   add_dependencies(check element-is-pure)
   add_dependencies(check murphi-comment-ls)
+  add_dependencies(check platform-probe)
   add_dependencies(check union-array-width)
 endif()

@@ -1,3 +1,4 @@
+#include "../../common/compiler.h"
 #include "../../common/escape.h"
 #include "../../common/isa.h"
 #include "generate.h"
@@ -61,15 +62,17 @@ public:
 // derive a handle from the given containing handle at the given offset and
 // width
 static std::string derive_handle(const std::string &handle,
-                                 const std::string &offset, mpz_class width) {
+                                 const std::string &offset,
+                                 const mpz_class &width) {
   return "((struct handle){ .base = " + handle + ".base + (" + handle +
          ".offset + " + offset + ") / CHAR_BIT, .offset = (" + handle +
          ".offset + " + offset + ") % CHAR_BIT, " +
          ".width = " + width.get_str() + "ull })";
 }
 
-static std::string derive_handle(const std::string &handle, mpz_class offset,
-                                 mpz_class width) {
+static std::string derive_handle(const std::string &handle,
+                                 const mpz_class &offset,
+                                 const mpz_class &width) {
   return derive_handle(handle, "((size_t)" + offset.get_str() + ")", width);
 }
 
@@ -321,7 +324,8 @@ public:
            "multiset type not rejected before code generation");
     assert(!isa<Union>(t) && "union type not rejected before code generation");
 
-    assert(!"non-range, non-enum used as array index");
+    assert(0 && "non-range, non-enum used as array index");
+    UNREACHABLE();
   }
 
   void visit_enum(const Enum &n) final {
@@ -353,7 +357,7 @@ public:
       i++;
     }
     *out << "    } else {\n"
-         << "      assert(!\"illegal value for enum\");\n"
+         << "      ASSERT(0 && \"illegal value for enum\");\n"
          << "    }\n"
          << "    if (" << support_xml << " && MACHINE_READABLE_OUTPUT) {\n"
          << "      put(\"\\\"/>\");\n"

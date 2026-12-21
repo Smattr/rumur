@@ -232,5 +232,4 @@ limited to some that can be checked efficiently within an explicit state model
 checking algorithm.
 
 Invariants roughly correspond to LTL's "always" operator, ``G`` or ``□``.
-Liveness roughly corresponds to "always eventually", ``G F`` or ``□ ◊``.
 The other types of properties do not have direct LTL equivalents.

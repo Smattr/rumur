@@ -189,8 +189,10 @@ static void parse_args(int argc, char **argv) {
 }
 
 static bool use_colors() {
-  if (color == AUTO)
-    color = isatty(STDERR_FILENO) ? ON : OFF;
+  if (color == AUTO) {
+    const char *const no_color = getenv("NO_COLOR");
+    color = (!no_color && isatty(STDERR_FILENO)) ? ON : OFF;
+  }
   return color == ON;
 }
 

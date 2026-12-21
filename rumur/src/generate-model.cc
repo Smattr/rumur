@@ -453,9 +453,9 @@ void generate_model(std::ostream &out, const Model &m) {
                 out << ", ru_" << q.name;
               out << ")) {\n"
                      "      /* Covered. */\n"
-                     "      (void)__atomic_fetch_add(&covers[COVER_"
+                     "      ++covers_local[COVER_"
                   << p->property.unique_id
-                  << "], 1, __ATOMIC_RELAXED);\n"
+                  << "];\n"
                      "    }\n";
 
               // close the quantifier loops
@@ -471,7 +471,27 @@ void generate_model(std::ostream &out, const Model &m) {
         }
       }
     }
-    out << "  return true;\n"
+    out << "  /* propagate changes from local coverage to global */\n"
+           "#ifdef __clang__\n"
+           "#pragma clang diagnostic push\n"
+           "#pragma clang diagnostic ignored \"-Wtautological-compare\"\n"
+           "#pragma clang diagnostic ignored "
+           "\"-Wtautological-unsigned-zero-compare\"\n"
+           "#elif defined(__GNUC__)\n"
+           "#pragma GCC diagnostic push\n"
+           "#pragma GCC diagnostic ignored \"-Wtype-limits\"\n"
+           "#endif\n"
+           "  for (size_t i = 0; i < sizeof(covers) / sizeof(covers[0]); ++i) "
+           "{\n"
+           "#ifdef __clang__\n"
+           "#pragma clang diagnostic pop\n"
+           "#elif defined(__GNUC__)\n"
+           "#pragma GCC diagnostic pop\n"
+           "#endif\n"
+           "    (void)__atomic_fetch_add(&covers[i], covers_local[i], "
+           "__ATOMIC_RELAXED);\n"
+           "  }\n"
+           "  return true;\n"
            "}\n\n";
   }
 
@@ -873,6 +893,8 @@ void generate_model(std::ostream &out, const Model &m) {
                    "#if COUNTEREXAMPLE_TRACE != CEX_OFF\n"
                    "      state_rule_taken_set(s, rule_taken);\n"
                    "#endif\n"
+                   "      /* reset local coverage counters */\n"
+                   "      memset(covers_local, 0, sizeof(covers_local));\n"
                    "      if (!startstate"
                 << index << "(s";
             for (const Quantifier &q : r->quantifiers)
@@ -892,6 +914,28 @@ void generate_model(std::ostream &out, const Model &m) {
                    "        /* invariant violated */\n"
                    "        state_free(s);\n"
                    "        break;\n"
+                   "      }\n"
+                   "      /* propagate changes from local coverage to global "
+                   "*/\n"
+                   "#ifdef __clang__\n"
+                   "#pragma clang diagnostic push\n"
+                   "#pragma clang diagnostic ignored "
+                   "\"-Wtautological-compare\"\n"
+                   "#pragma clang diagnostic ignored "
+                   "\"-Wtautological-unsigned-zero-compare\"\n"
+                   "#elif defined(__GNUC__)\n"
+                   "#pragma GCC diagnostic push\n"
+                   "#pragma GCC diagnostic ignored \"-Wtype-limits\"\n"
+                   "#endif\n"
+                   "      for (size_t i = 0; i < sizeof(covers) / "
+                   "sizeof(covers[0]); ++i) {\n"
+                   "#ifdef __clang__\n"
+                   "#pragma clang diagnostic pop\n"
+                   "#elif defined(__GNUC__)\n"
+                   "#pragma GCC diagnostic pop\n"
+                   "#endif\n"
+                   "        (void)__atomic_fetch_add(&covers[i], "
+                   "covers_local[i], __ATOMIC_RELAXED);\n"
                    "      }\n"
                    "      size_t size;\n"
                    "      if (set_insert(s, &size)) {\n"
@@ -992,6 +1036,8 @@ void generate_model(std::ostream &out, const Model &m) {
                    "          state_free(n);\n"
                    "          break;\n"
                    "        } else if (g == 1) {\n"
+                   "          /* reset local coverage counters */\n"
+                   "          memset(covers_local, 0, sizeof(covers_local));\n"
                    "          if (!rule"
                 << index << "(n";
             for (const Quantifier &q : r->quantifiers)
@@ -1016,6 +1062,28 @@ void generate_model(std::ostream &out, const Model &m) {
                    "            /* invariant violated */\n"
                    "            state_free(n);\n"
                    "            break;\n"
+                   "          }\n"
+                   "          /* propagate changes from local coverage to "
+                   "global */\n"
+                   "#ifdef __clang__\n"
+                   "#pragma clang diagnostic push\n"
+                   "#pragma clang diagnostic ignored "
+                   "\"-Wtautological-compare\"\n"
+                   "#pragma clang diagnostic ignored "
+                   "\"-Wtautological-unsigned-zero-compare\"\n"
+                   "#elif defined(__GNUC__)\n"
+                   "#pragma GCC diagnostic push\n"
+                   "#pragma GCC diagnostic ignored \"-Wtype-limits\"\n"
+                   "#endif\n"
+                   "          for (size_t i = 0; i < sizeof(covers) / "
+                   "sizeof(covers[0]); ++i) {\n"
+                   "#ifdef __clang__\n"
+                   "#pragma clang diagnostic pop\n"
+                   "#elif defined(__GNUC__)\n"
+                   "#pragma GCC diagnostic pop\n"
+                   "#endif\n"
+                   "            (void)__atomic_fetch_add(&covers[i], "
+                   "covers_local[i], __ATOMIC_RELAXED);\n"
                    "          }\n"
                    "          size_t size;\n"
                    "          if (set_insert(n, &size)) {\n"
@@ -1213,7 +1281,8 @@ void generate_model(std::ostream &out, const Model &m) {
                     << ": \");\n"
                        "      }\n";
 
-                const Ptr<TypeExpr> t = q.type->resolve();
+                const Ptr<TypeExpr> t =
+                    q.type == nullptr ? nullptr : q.type->resolve();
                 if (auto e = dynamic_cast<const Enum *>(t.get())) {
                   size_t member_index = 0;
                   for (const std::pair<std::string, location> &member :
@@ -1242,7 +1311,7 @@ void generate_model(std::ostream &out, const Model &m) {
                          "      }\n";
                 } else if (isa<Scalarset>(t)) {
 
-                  // figure out if this is a named scalarset (i.e. ony eligible
+                  // figure out if this is a named scalarset (i.e. one eligible
                   // for symmetry reduction)
                   auto id = dynamic_cast<const TypeExprID *>(q.type.get());
 
@@ -1377,7 +1446,8 @@ void generate_model(std::ostream &out, const Model &m) {
                     << ": \");\n"
                        "      }\n";
 
-                const Ptr<TypeExpr> t = q.type->resolve();
+                const Ptr<TypeExpr> t =
+                    q.type == nullptr ? nullptr : q.type->resolve();
                 if (auto e = dynamic_cast<const Enum *>(t.get())) {
                   size_t member_index = 0;
                   for (const std::pair<std::string, location> &member :
@@ -1525,7 +1595,7 @@ void generate_model(std::ostream &out, const Model &m) {
          "function. */\n"
          "  fprintf(stderr, \"no rule found to link to state at depth "
          "%zu\\n\", state_depth(s));\n"
-         "  ASSERT(!\"unreachable\");\n"
+         "  ASSERT(0 && \"unreachable\");\n"
          "#endif\n"
          "}\n\n";
 

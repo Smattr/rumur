@@ -5,63 +5,6 @@ on:
     branches:
       - main
 jobs:
-  freebsd13:
-    name: FreeBSD 13.5
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: vmactions/freebsd-vm@7ca82f79fe3078fecded6d3a2bff094995447bbd
-      with:
-        sync: no
-        release: "13.5"
-        usesh: true
-        run: |
-          set -e
-          set -o pipefail
-          set -u
-          set -x
-          uname -rms
-          pkg install -y bison cmake git gmp python3 devel/py-pytest
-          python3 --version
-          git clone --no-checkout -- ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY} wd
-          cd wd
-          git fetch -- origin ${{ github.event.pull_request.head.sha }}
-          git checkout FETCH_HEAD
-          export CFLAGS="-pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined"
-          export CXXFLAGS="-pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined"
-          export UBSAN_OPTIONS=print_stacktrace=1
-          cmake -B build -S .
-          cmake --build build
-          cmake --install build
-          cmake --build build --target check
-
-  freebsd13_shared:
-    name: FreeBSD 13.5, shared libraries
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: vmactions/freebsd-vm@7ca82f79fe3078fecded6d3a2bff094995447bbd
-      with:
-        sync: no
-        release: "13.5"
-        usesh: true
-        run: |
-          set -e
-          set -o pipefail
-          set -u
-          set -x
-          uname -rms
-          pkg install -y bison cmake git gmp python3 devel/py-pytest
-          python3 --version
-          git clone --no-checkout -- ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY} wd
-          cd wd
-          git fetch -- origin ${{ github.event.pull_request.head.sha }}
-          git checkout FETCH_HEAD
-          export CFLAGS="-pedantic -Werror -g"
-          export CXXFLAGS="-pedantic -Werror -g"
-          cmake -DBUILD_SHARED_LIBS=ON -B build -S .
-          cmake --build build
-          cmake --install build
-          cmake --build build --target check
-
   freebsd14:
     name: FreeBSD 14.4
     runs-on: ubuntu-24.04
@@ -449,11 +392,11 @@ jobs:
       - run: cmake --build build --target check
 
   macos26_homebrew_x86-64:
-    name: macOS 26, Homebrew, x86-64
+    name: macOS 26 (Tahoe), Homebrew, x86-64
     runs-on: macos-26-intel
     env:
       CFLAGS: -pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
-      CXXFLAGS: -pedantic -Werror -Wno-error=deprecated-literal-operator -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
+      CXXFLAGS: -pedantic -Werror -Wno-error=deprecated-literal-operator -Wno-error=sign-conversion -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
       UBSAN_OPTIONS: print_stacktrace=1
     steps:
       - run: uname -rms
@@ -475,11 +418,11 @@ jobs:
       - run: cmake --build build --target check
 
   macos26_macports_x86-64:
-    name: macOS 26, Macports, x86-64
+    name: macOS 26 (Tahoe), Macports, x86-64
     runs-on: macos-26-intel
     env:
       CFLAGS: -pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
-      CXXFLAGS: -pedantic -Werror -Wno-error=deprecated-literal-operator -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
+      CXXFLAGS: -pedantic -Werror -Wno-error=deprecated-literal-operator -Wno-error=sign-conversion -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
       UBSAN_OPTIONS: print_stacktrace=1
     steps:
       - run: uname -rms
@@ -488,7 +431,7 @@ jobs:
       - run: echo "cloning ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
       - run: git clone --no-checkout -- ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY} wd
       - run: cd wd && git fetch -- origin ${{ github.event.pull_request.head.sha }} && git checkout FETCH_HEAD
-      - run: cd wd && ./misc/install-macports.sh
+      - run: cd wd && ./misc/install-macports-26.sh
       - run: sudo /opt/local/bin/port -v selfupdate
       - run: sudo /opt/local/bin/port -N install bison
       - run: env PATH="/opt/local/bin:${PATH}" cmake -B build -S wd
@@ -497,8 +440,8 @@ jobs:
       - run: cmake --build build --target check
 
   macos26_homebrew_aarch64:
-    name: macOS 26, Homebrew, aarch64
-    runs-on: macos-26-intel
+    name: macOS 26 (Tahoe), Homebrew, aarch64
+    runs-on: macos-26
     env:
       CFLAGS: -pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
       CXXFLAGS: -pedantic -Werror -Wno-error=deprecated-literal-operator -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
@@ -523,7 +466,7 @@ jobs:
       - run: cmake --build build --target check
 
   macos26_macports_aarch64:
-    name: macOS 26, Macports, aarch64
+    name: macOS 26 (Tahoe), Macports, aarch64
     runs-on: macos-26
     env:
       CFLAGS: -pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
@@ -536,7 +479,55 @@ jobs:
       - run: echo "cloning ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
       - run: git clone --no-checkout -- ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY} wd
       - run: cd wd && git fetch -- origin ${{ github.event.pull_request.head.sha }} && git checkout FETCH_HEAD
-      - run: cd wd && ./misc/install-macports.sh
+      - run: cd wd && ./misc/install-macports-26.sh
+      - run: sudo /opt/local/bin/port -v selfupdate
+      - run: sudo /opt/local/bin/port -N install bison
+      - run: env PATH="/opt/local/bin:${PATH}" cmake -B build -S wd
+      - run: cmake --build build
+      - run: sudo cmake --install build
+      - run: cmake --build build --target check
+
+  macos27_homebrew_aarch64:
+    name: macOS 27 (Golden Gate), Homebrew, aarch64
+    runs-on: xcode-27
+    env:
+      CFLAGS: -pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
+      CXXFLAGS: -pedantic -Werror -Wno-error=deprecated-literal-operator -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
+      UBSAN_OPTIONS: print_stacktrace=1
+    steps:
+      - run: uname -rms
+      - run: python3 --version
+      - run: brew update
+      - run: brew install bison
+      # To quote Homebrew, “bison is keg-only, which means it was not
+      # symlinked into /usr/local, because some formulae require a newer
+      # version of bison.” I do not know when this became the case as it was
+      # not originally, but we'll force this.
+      - run: brew link bison --force
+      - run: env PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install pytest
+      - run: echo "cloning ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+      - run: git clone --no-checkout -- ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY} wd
+      - run: cd wd && git fetch -- origin ${{ github.event.pull_request.head.sha }} && git checkout FETCH_HEAD
+      - run: env PATH="/usr/local/opt/bison/bin:${PATH}" cmake -B build -S wd
+      - run: cmake --build build
+      - run: sudo cmake --install build
+      - run: cmake --build build --target check
+
+  macos27_macports_aarch64:
+    name: macOS 27 (Golden Gate), Macports, aarch64
+    runs-on: xcode-27
+    env:
+      CFLAGS: -pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
+      CXXFLAGS: -pedantic -Werror -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=address,undefined
+      UBSAN_OPTIONS: print_stacktrace=1
+    steps:
+      - run: uname -rms
+      - run: python3 --version
+      - run: env PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install pytest
+      - run: echo "cloning ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+      - run: git clone --no-checkout -- ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY} wd
+      - run: cd wd && git fetch -- origin ${{ github.event.pull_request.head.sha }} && git checkout FETCH_HEAD
+      - run: cd wd && ./misc/install-macports-27.sh
       - run: sudo /opt/local/bin/port -v selfupdate
       - run: sudo /opt/local/bin/port -N install bison
       - run: env PATH="/opt/local/bin:${PATH}" cmake -B build -S wd

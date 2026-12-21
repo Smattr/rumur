@@ -18,8 +18,9 @@ states.
 \fB\-\-colour\fR [\fBauto\fR | \fBoff\fR | \fBon\fR]
 .RS
 Enable or disable the use of ANSI colour codes in the verifier's output. The
-default is \fBauto\fR, to auto-detect based on whether the verifier's stdout is
-a TTY.
+default is \fBauto\fR, to auto-detect based on firstly whether the environment
+variable \fBNO_COLOR\fR is set and if not then secondly on whether the
+verifier's stdout is a TTY.
 .RE
 .PP
 \fB\-\-counterexample\-trace\fR [\fBdiff\fR | \fBfull\fR | \fBoff\fR]
@@ -110,14 +111,85 @@ small enough to comfortably fit in available memory, you may want to set this to
 Number of relevant (non-zero) bits in a pointer on the target platform on which
 the verifier will be compiled. This option can be used to tune pointer
 compression, which can save memory when checking larger models. With the
-default, \fBauto\fR, 5\-level paging is assumed for x86\-64, meaning pointers
-can be compressed and stored in 56 bits. Other platforms currently have no
-auto-detection, and will store pointers uncompressed at their full width. If you
-know a certain number of high bits of pointers on your target platform are
-always zero, you can teach Rumur this information with this option. For example,
-if you are compiling on an x86\-64 platform that you know is using 4\-level
-paging you can pass \fB\-\-pointer\-bits\fR \fB48\fR to tell Rumur that the
-upper 16 bits of a pointer will always be zero.
+default, \fBauto\fR, the target platform is used to decide this value. On
+x86\-64 Linux, 5\-level paging is assumed, meaning pointers can be compressed
+and stored in 56 bits. On 64-bit ARM Linux, it is assumed pointers can be stored
+in 48 bits. Other platforms currently have no auto-detection, and will store
+pointers uncompressed at their full width.
+.PP
+If you know a certain number of high bits of pointers on your target platform
+are always zero, you can teach Rumur this information with this option. For
+example, if you are compiling on an x86\-64 platform that you know is using
+4\-level paging you can pass \fB\-\-pointer\-bits\fR \fB48\fR to tell Rumur that
+the upper 16 bits of a pointer will always be zero.
+.RE
+.PP
+\fB\-\-print\-cxxflags\fR
+.RS
+Print command line options to pass to the C++ compiler when compiling a program
+that uses librumur. This option is useful in build system rules.
+.PP
+This is intended as a convenience for users who have installed Rumur in a custom
+directory. If Rumur is installed system-wide into your default directories, your
+C++ compiler already knows how to find librumur.
+.RE
+.PP
+\fB\-\-print\-file\-name\fR \fINAME\fR
+.RS
+Print the absolute path to the library installed with Rumur, librumur. Several
+forms are accepted:
+.RS
+.IP \[bu] 2
+\fB\-\-print\-file\-name\fR \fBlibrumur.a\fR Look for a static library
+.IP \[bu]
+\fB\-\-print\-file\-name\fR \fBlibrumur.dylib\fR Look for a macOS dynamic
+library
+.IP \[bu]
+\fB\-\-print\-file\-name\fR \fBlibrumur.so\fR Look for a shared object library
+.IP \[bu]
+\fB\-\-print\-file\-name\fR \fBlibrumur\fR Look for the first found of any of
+the above
+.RE
+.PP
+This option is useful in build system rules when compiling tools that link
+against librumur.
+.RE
+.PP
+\fB\-\-print\-install\-prefix\fR
+.RS
+Print the file system path Rumur was installed to. For custom installations,
+this is the path corresponding to \fBCMAKE_INSTALL_PREFIX\fR during compilation.
+For installations from your system package manager, this is usually the system
+software root.
+.PP
+This option is useful for locating other Rumur components that are built along
+with \fBrumur\fR. For example, this can be used to locate the Rumur Standard
+Library templates,
+\fBecho $(rumur \-\-print\-install\-prefix)/share/rumur/lib\fR.
+.RE
+.PP
+\fB\-\-print\-ldflags\fR
+.RS
+Print command line options to pass to the C++ linker when compiling a program
+that uses librumur. This option is useful in build system rules.
+.PP
+This is intended as a convenience for users who have installed Rumur in a custom
+directory. If Rumur is installed system-wide into your default directories, your
+C++ compiler already knows how to find librumur.
+.RE
+.PP
+\fB\-\-print\-rc\fR
+.RS
+Print an RC setup script for Rumur and then exit. The output from this option
+is designed to be added to an RC file to configure Rumur for use in the current
+shell. For example, if your shell is Bash, the output should be added to your
+\fB.bashrc\fR. The generated commands are intended to work with Bash, Csh, Dash,
+Tcsh, or Zsh. They may work with other shells too, but you are recommended to
+read the output and make your own assessment.
+.PP
+This is intended as a convenience for users who have installed Rumur in a custom
+directory. If Rumur is installed system-wide into your default directories, the
+setup steps produced by this option are not needed.
 .RE
 .PP
 \fB\-\-quiet\fR or \fB\-q\fR
@@ -335,6 +407,14 @@ solver on a separate line.
 Disable or enable using the SMT solver to simplify the input model. By default,
 this is automatic, in that it is turned \fBon\fR if you use any of the other SMT
 options or \fBoff\fR if you do not use them.
+.RE
+.SH ENVIRONMENT
+The behaviour of \fBrumur\fR is affected by the following environment variables.
+.PP
+\fBNO_COLOR\fR
+.RS
+If \fBNO_COLOR\fR is set and \fB\-\-colour\fR is either not passed or set to
+\fBauto\fR, \fBrumur\fR behaves as if \fB\-\-colour=off\fR was passed.
 .RE
 .SH AUTHOR
 All comments, questions and complaints should be directed to Matthew Fernandez

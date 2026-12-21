@@ -53,11 +53,16 @@ enum { BOUND_BITS = BITS_FOR(BOUND) };
 #if POINTER_BITS != 0
 enum { PREVIOUS_BITS = POINTER_BITS };
 #elif defined(__linux__) && defined(__x86_64__) && !defined(__ILP32__)
-/* assume 5-level paging, and hence the top 1 byte of any user pointer are
- * always 0 and not required.
+/* assume 5-level paging, and hence the top 1 byte of any user pointer is always
+ * 0 and not required.
  * https://www.kernel.org/doc/Documentation/x86/x86_64/mm.txt
  */
 enum { PREVIOUS_BITS = 56 };
+#elif defined(__linux__) && defined(__aarch64__)
+/* assume the kernel will only give out 48-bit user virtual addresses
+ * https://docs.kernel.org/arch/arm64/memory.html#bit-userspace-vas
+ */
+enum { PREVIOUS_BITS = 48 };
 #else
 enum { PREVIOUS_BITS = sizeof(void *) * CHAR_BIT };
 #endif
@@ -179,6 +184,7 @@ static void sandbox(void) {
     return;
 
 #ifdef __APPLE__
+#if MAC_OS_X_VERSION_MAX_ALLOWED < 270000
   {
     char *err;
 #pragma clang diagnostic push
@@ -194,6 +200,7 @@ static void sandbox(void) {
 
     return;
   }
+#endif
 #endif
 
 #ifdef __FreeBSD__
@@ -2168,7 +2175,7 @@ permutation_to_index(const size_t *NONNULL permutation, size_t *NONNULL stack,
   }
 
   /* the permutation should have been one of the possible ones */
-  ASSERT(!"invalid permutation passed to permutation_to_index");
+  ASSERT(0 && "invalid permutation passed to permutation_to_index");
 }
 static __attribute__((unused)) void
 index_to_permutation(size_t index, size_t *NONNULL permutation,
@@ -2215,7 +2222,7 @@ index_to_permutation(size_t index, size_t *NONNULL permutation,
   }
 
   /* the target permutation should have been one of the possible ones */
-  ASSERT(!"invalid index passed to index_to_permutation");
+  ASSERT(0 && "invalid index passed to index_to_permutation");
 }
 
 /*******************************************************************************
@@ -2434,7 +2441,7 @@ static void reclaim(queue_handle_t h) {
     }
   }
 
-  ASSERT(!"deferred more than `THREADS - 1` reclamations");
+  ASSERT(0 && "deferred more than `THREADS - 1` reclamations");
 }
 
 /******************************************************************************/
