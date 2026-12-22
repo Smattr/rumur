@@ -1,6 +1,18 @@
 Change log
 ==========
 
+v2026.12.21
+-----------
+
+User-facing changes
+~~~~~~~~~~~~~~~~~~~
+* Bug fix: a typo in the ``murphi-format`` man page has been corrected (commit
+  6a34f1f9cd1fa3528309ab88eae7c1a5f6558f44).
+
+Internal changes
+~~~~~~~~~~~~~~~~
+* Nothing relevant.
+
 v2026.12.20
 -----------
 
