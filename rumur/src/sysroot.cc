@@ -291,24 +291,26 @@ int print_install_prefix(std::ostream &out) {
 
 int print_ldflags(std::ostream &out) {
 
-  char *const root = get_install_prefix();
-  if (root == nullptr)
+  char *const r = get_install_prefix();
+  if (r == nullptr)
     return -1;
+  const std::string root{r};
+  free(r);
 
   // figure out which library directory was installed into
   const char *lib = nullptr;
   for (const char *l : LIB) {
-    const std::string liba = std::string(root) + "/" + l + "/librumur.a";
+    const std::string liba = root + "/" + l + "/librumur.a";
     if (access(liba.c_str(), F_OK) == 0) {
       lib = l;
       break;
     }
-    const std::string libso = std::string(root) + "/" + l + "/librumur.so";
+    const std::string libso = root + "/" + l + "/librumur.so";
     if (access(libso.c_str(), F_OK) == 0) {
       lib = l;
       break;
     }
-    const std::string libdy = std::string(root) + "/" + l + "/librumur.dylib";
+    const std::string libdy = root + "/" + l + "/librumur.dylib";
     if (access(libdy.c_str(), F_OK) == 0) {
       lib = l;
       break;
@@ -316,12 +318,10 @@ int print_ldflags(std::ostream &out) {
   }
   if (lib == nullptr) {
     std::cerr << "failed to find library directory\n";
-    free(root);
     return -1;
   }
 
   out << "-L" << root << '/' << lib << " -lrumur\n";
-  free(root);
   return 0;
 }
 
