@@ -318,6 +318,7 @@ int print_ldflags(std::ostream &out) {
   }
 
   out << "-L" << root << '/' << lib << " -lrumur\n";
+  free(root);
   return 0;
 }
 
