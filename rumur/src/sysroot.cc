@@ -236,9 +236,11 @@ static const char *LIB[] = {"lib", "lib64", "lib32"};
 int print_file_name(std::ostream &out, const char *filename) {
   assert(filename != nullptr);
 
-  char *const root = get_install_prefix();
-  if (root == nullptr)
+  char *const r = get_install_prefix();
+  if (r == nullptr)
     return -1;
+  const std::string root{r};
+  free(r);
 
   // files we support finding, in priority order
   const char *NAME[] = {"librumur.a", "librumur.so", "librumur.dylib"};
@@ -247,7 +249,7 @@ int print_file_name(std::ostream &out, const char *filename) {
     if (strcmp(name, filename) != 0)
       continue;
     for (const char *l : LIB) {
-      const std::string lib = std::string(root) + "/" + l + "/" + filename;
+      const std::string lib = root + "/" + l + "/" + filename;
       if (access(lib.c_str(), F_OK) == 0) {
         out << lib << '\n';
         return 0;
@@ -261,7 +263,7 @@ int print_file_name(std::ostream &out, const char *filename) {
   if (strcmp(filename, "librumur") == 0) {
     for (const char *l : LIB) {
       for (const char *name : NAME) {
-        const std::string lib = std::string(root) + "/" + l + "/" + name;
+        const std::string lib = root + "/" + l + "/" + name;
         if (access(lib.c_str(), F_OK) == 0) {
           out << lib << '\n';
           return 0;
