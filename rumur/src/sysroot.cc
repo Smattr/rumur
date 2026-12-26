@@ -38,7 +38,7 @@ static char *readln(const char *path) {
 
     // attempt to resolve
     {
-      const ssize_t written = readlink(path, resolved, size);
+      const ssize_t written = readlink(path, resolved, size - 1);
       if (written < 0)
         break;
       if ((size_t)written < size) {
