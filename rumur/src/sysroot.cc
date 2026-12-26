@@ -226,6 +226,7 @@ int print_cxxflags(std::ostream &out) {
     return -1;
 
   out << "-I" << root << "/include\n";
+  free(root);
   return 0;
 }
 
