@@ -1,6 +1,7 @@
 #include "sysroot.h"
 #include <cassert>
 #include <cerrno>
+#include <climits>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -21,41 +22,73 @@
 
 /// `readlink`-alike that dynamically allocates
 static char *readln(const char *path) {
+  assert(path != nullptr);
 
-  char *resolved = nullptr;
-  size_t size = 512;
+  struct stat st;
+  if (lstat(path, &st) < 0)
+    return nullptr;
 
-  while (true) {
+  // quoting Linux’s `readlink` man page, “Some magic symlinks under (for
+  // example) /proc and /sys report 'st_size' as zero. In that case, take
+  // PATH_MAX as a "good enough" estimate.”
+  const size_t size = st.st_size == 0 ? PATH_MAX : ((size_t)st.st_size + 1);
 
-    // expand target buffer
-    size *= 2;
-    {
-      char *const r = reinterpret_cast<char *>(realloc(resolved, size));
-      if (r == nullptr)
-        break;
-      resolved = r;
-    }
+  char *const out = reinterpret_cast<char *>(malloc(size));
+  if (out == nullptr)
+    return nullptr;
 
-    // attempt to resolve
-    {
-      const ssize_t written = readlink(path, resolved, size - 1);
-      if (written < 0)
-        break;
-      if ((size_t)written < size) {
-        // success
-        resolved[written] = '\0';
-        return resolved;
-      }
-    }
+  const ssize_t written = readlink(path, out, size);
+  if (written < 0) {
+    free(out);
+    return nullptr;
   }
 
-  // failed
-  free(resolved);
-  return nullptr;
+  // if the write was truncated and we had a realistic estimate of the required
+  // bytes, we lost a race with someone changing the target
+  if ((size_t)written == size && st.st_size > 0) {
+    free(out);
+    return nullptr;
+  }
+
+  // success
+  out[written] = '\0';
+  return out;
 }
 
 /// find a path to ourselves
 static char *find_me(void) {
+
+  // macOS
+#ifdef __APPLE__
+  {
+    // determine how many bytes we will need to allocate
+    uint32_t buf_size = 0;
+    const int rc __attribute__((unused)) =
+        _NSGetExecutablePath(nullptr, &buf_size);
+    assert(rc != 0);
+    assert(buf_size > 0);
+
+    path = reinterpret_cast<char *>(malloc(buf_size));
+    if (path == nullptr)
+      return nullptr;
+
+    // retrieve the actual path
+    if (_NSGetExecutablePath(path, &buf_size) < 0) {
+      free(path);
+      return nullptr;
+    }
+
+    // try to resolve any levels of symlinks if possible
+    while (true) {
+      char *const buf = readln(path);
+      if (buf == nullptr)
+        return path;
+
+      free(path);
+      path = buf;
+    }
+  }
+#endif
 
   // Linux
   char *path = readln("/proc/self/exe");
@@ -95,38 +128,6 @@ static char *find_me(void) {
         return buf;
       free(buf);
     } while (0);
-  }
-#endif
-
-  // macOS
-#ifdef __APPLE__
-  {
-    // determine how many bytes we will need to allocate
-    uint32_t buf_size = 0;
-    const int rc __attribute__((unused)) =
-        _NSGetExecutablePath(nullptr, &buf_size);
-    assert(rc != 0);
-    assert(buf_size > 0);
-
-    path = reinterpret_cast<char *>(malloc(buf_size));
-    if (path == nullptr)
-      return nullptr;
-
-    // retrieve the actual path
-    if (_NSGetExecutablePath(path, &buf_size) < 0) {
-      free(path);
-      return nullptr;
-    }
-
-    // try to resolve any levels of symlinks if possible
-    while (true) {
-      char *const buf = readln(path);
-      if (buf == nullptr)
-        return path;
-
-      free(path);
-      path = buf;
-    }
   }
 #endif
 

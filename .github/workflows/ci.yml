@@ -562,6 +562,34 @@ jobs:
           cd wd && git ls-files -z -- '**/*.c' '**/*.cc' '**/*.h' |
           xargs -0 -- clang-format-22 --dry-run --style=file --Werror --
 
+  # TODO: fold this into `c_analysis` when it passes cleanly
+  infer:
+    name: C/C++ analysis with Infer
+    runs-on: ubuntu-26.04
+    steps:
+      - run: uname -rms
+      - run: python3 --version
+      - run: sudo apt-get update
+      - run: sudo apt-get install --no-install-recommends -y libfl-dev
+      - run: >
+          curl -sSL "https://github.com/facebook/infer/releases/download/v1.3.0/infer-linux-x86_64-v1.3.0.tar.xz" |
+          tar -C /tmp -xJ &&
+          sudo ln -s /tmp/infer-linux-x86_64-v1.3.0/bin/infer /usr/local/bin/infer
+      - run: echo "cloning ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+      - run: git clone --no-checkout -- ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY} wd
+      - run: >
+          cd wd &&
+          git fetch -- origin ${{ github.event.pull_request.head.sha }} &&
+          git checkout FETCH_HEAD
+      - run: cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -B build -S wd
+      - run: cmake --build build
+      - run: python3 -m pip install --user codechecker
+      - run: >
+          CodeChecker analyze --analyzers infer --enable=infer
+          --enable=sensitive
+          build/compile_commands.json --output=reports
+      - run: CodeChecker parse reports || true
+
   cmake_analysis:
     name: CMake analysis
     runs-on: ubuntu-26.04
