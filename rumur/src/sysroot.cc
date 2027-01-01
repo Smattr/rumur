@@ -58,6 +58,38 @@ static char *readln(const char *path) {
 /// find a path to ourselves
 static char *find_me(void) {
 
+  // macOS
+#ifdef __APPLE__
+  {
+    // determine how many bytes we will need to allocate
+    uint32_t buf_size = 0;
+    const int rc __attribute__((unused)) =
+        _NSGetExecutablePath(nullptr, &buf_size);
+    assert(rc != 0);
+    assert(buf_size > 0);
+
+    path = reinterpret_cast<char *>(malloc(buf_size));
+    if (path == nullptr)
+      return nullptr;
+
+    // retrieve the actual path
+    if (_NSGetExecutablePath(path, &buf_size) < 0) {
+      free(path);
+      return nullptr;
+    }
+
+    // try to resolve any levels of symlinks if possible
+    while (true) {
+      char *const buf = readln(path);
+      if (buf == nullptr)
+        return path;
+
+      free(path);
+      path = buf;
+    }
+  }
+#endif
+
   // Linux
   char *path = readln("/proc/self/exe");
   if (path != nullptr)
@@ -96,38 +128,6 @@ static char *find_me(void) {
         return buf;
       free(buf);
     } while (0);
-  }
-#endif
-
-  // macOS
-#ifdef __APPLE__
-  {
-    // determine how many bytes we will need to allocate
-    uint32_t buf_size = 0;
-    const int rc __attribute__((unused)) =
-        _NSGetExecutablePath(nullptr, &buf_size);
-    assert(rc != 0);
-    assert(buf_size > 0);
-
-    path = reinterpret_cast<char *>(malloc(buf_size));
-    if (path == nullptr)
-      return nullptr;
-
-    // retrieve the actual path
-    if (_NSGetExecutablePath(path, &buf_size) < 0) {
-      free(path);
-      return nullptr;
-    }
-
-    // try to resolve any levels of symlinks if possible
-    while (true) {
-      char *const buf = readln(path);
-      if (buf == nullptr)
-        return path;
-
-      free(path);
-      path = buf;
-    }
   }
 #endif
 
